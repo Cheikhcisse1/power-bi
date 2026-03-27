@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: var(--color-background-primary);
+  --bg2: var(--color-background-secondary);
+  --bg3: var(--color-background-tertiary);
+  --t1: var(--color-text-primary);
+  --t2: var(--color-text-secondary);
+  --t3: var(--color-text-tertiary);
+  --b: var(--color-border-tertiary);
+  --b2: var(--color-border-secondary);
+  --info-bg: var(--color-background-info);
+  --info-t: var(--color-text-info);
+  --warn-bg: var(--color-background-warning);
+  --warn-t: var(--color-text-warning);
+  --danger-bg: var(--color-background-danger);
+  --danger-t: var(--color-text-danger);
+  --success-bg: var(--color-background-success);
+  --success-t: var(--color-text-success);
+  --radius: var(--border-radius-md);
+  --radius-lg: var(--border-radius-lg);
+}
+body { font-family: var(--font-sans); background: transparent; color: var(--t1); font-size: 13px; }
+
+/* Layout */
+.app { display: flex; min-height: 600px; }
+.sidebar { width: 180px; min-width: 180px; border-right: 0.5px solid var(--b); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; background: var(--bg2); }
+.main { flex: 1; overflow: hidden; }
+.header { padding: 12px 16px; border-bottom: 0.5px solid var(--b); display: flex; align-items: center; justify-content: space-between; background: var(--bg); }
+.content { padding: 16px; overflow-y: auto; max-height: calc(100vh - 80px); }
+
+/* Sidebar nav */
+.nav-section { font-size: 10px; font-weight: 500; color: var(--t3); text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 6px 4px; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--radius); cursor: pointer; font-size: 12px; color: var(--t2); transition: background 0.15s; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--bg3); color: var(--t1); }
+.nav-item.active { background: var(--info-bg); color: var(--info-t); font-weight: 500; }
+.nav-icon { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* Cards */
+.card { background: var(--bg); border: 0.5px solid var(--b); border-radius: var(--radius-lg); padding: 14px 16px; }
+.metric-card { background: var(--bg2); border-radius: var(--radius); padding: 12px 14px; }
+.metric-label { font-size: 11px; color: var(--t2); margin-bottom: 4px; }
+.metric-value { font-size: 22px; font-weight: 500; color: var(--t1); }
+.metric-sub { font-size: 11px; color: var(--t3); margin-top: 2px; }
+.metric-pos { color: var(--success-t); }
+.metric-neg { color: var(--danger-t); }
+
+/* Grids */
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+
+/* Table */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { text-align: left; padding: 8px 10px; border-bottom: 0.5px solid var(--b2); color: var(--t2); font-weight: 500; font-size: 11px; }
+.data-table td { padding: 7px 10px; border-bottom: 0.5px solid var(--b); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg2); }
+
+/* Alert */
+.alert { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius); margin-bottom: 8px; font-size: 12px; }
+.alert-danger { background: var(--danger-bg); color: var(--danger-t); border: 0.5px solid var(--color-border-danger); }
+.alert-warn { background: var(--warn-bg); color: var(--warn-t); border: 0.5px solid var(--color-border-warning); }
+.alert-success { background: var(--success-bg); color: var(--success-t); border: 0.5px solid var(--color-border-success); }
+.alert-info { background: var(--info-bg); color: var(--info-t); border: 0.5px solid var(--color-border-info); }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+.badge-blue { background: var(--info-bg); color: var(--info-t); }
+.badge-green { background: var(--success-bg); color: var(--success-t); }
+.badge-amber { background: var(--warn-bg); color: var(--warn-t); }
+.badge-red { background: var(--danger-bg); color: var(--danger-t); }
+.badge-gray { background: var(--bg3); color: var(--t2); }
+
+/* Filters */
+.filter-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-label { font-size: 11px; color: var(--t2); }
+select, input[type="date"] { font-size: 12px; padding: 5px 8px; border: 0.5px solid var(--b2); border-radius: var(--radius); background: var(--bg); color: var(--t1); cursor: pointer; }
+select:focus, input:focus { outline: none; border-color: var(--info-t); }
+
+/* Section title */
+.section-title { font-size: 14px; font-weight: 500; color: var(--t1); margin-bottom: 10px; }
+.section-sub { font-size: 11px; color: var(--t2); margin-bottom: 12px; }
+
+/* Progress bar */
+.progress-wrap { background: var(--bg3); border-radius: 99px; height: 6px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 99px; transition: width 0.4s; }
+
+/* Canvas chart wrapper */
+.chart-wrap { position: relative; width: 100%; }
+
+/* Security row */
+.security-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--b); }
+.security-item:last-child { border-bottom: none; }
+
+/* Tag */
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius); font-size: 11px; border: 0.5px solid var(--b2); background: var(--bg2); color: var(--t2); }
+
+/* Dot */
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot-green { background: #22c55e; }
+.dot-red { background: #ef4444; }
+.dot-amber { background: #f59e0b; }
+
+/* Timestamp */
+.timestamp { font-size: 10px; color: var(--t3); }
+
+/* Chart legend */
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-size: 11px; color: var(--t2); }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-sq { width: 10px; height: 10px; border-radius: 2px; }
+
+/* Hidden panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Scrollable table */
+.table-scroll { overflow-x: auto; }
+
+/* Cost estimator */
+.slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.slider-row label { font-size: 12px; color: var(--t2); min-width: 130px; }
+.slider-val { font-size: 12px; font-weight: 500; min-width: 52px; text-align: right; }
+input[type=range] { flex: 1; accent-color: #378ADD; }
+
+/* Catalog */
+.product-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.product-card { background: var(--bg2); border-radius: var(--radius); padding: 12px; border: 0.5px solid var(--b); }
+.product-name { font-weight: 500; font-size: 12px; margin-bottom: 4px; }
+.product-price { font-size: 16px; font-weight: 500; color: var(--info-t); }
+.product-meta { font-size: 10px; color: var(--t3); margin-top: 4px; }
+.cart-count { background: var(--danger-bg); color: var(--danger-t); border-radius: 99px; padding: 1px 6px; font-size: 10px; font-weight: 500; }
+
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div style="padding: 4px 6px 12px; border-bottom: 0.5px solid var(--b); margin-bottom: 8px;">
+    <div style="font-size: 15px; font-weight: 500; color: var(--t1);">NEXA</div>
+    <div style="font-size: 10px; color: var(--t3);">Analytics Platform</div>
+  </div>
+  <div class="nav-section">Analytics</div>
+  <button class="nav-item active" onclick="showPanel('overview')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".7"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".7"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".7"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".4"/></svg>
+    Vue d'ensemble
+  </button>
+  <button class="nav-item" onclick="showPanel('marketing')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 12L5 7l3 3 3-4 3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Performance canaux
+  </button>
+  <button class="nav-item" onclick="showPanel('regions')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M2 8h12M8 2c-2 2-2 9 0 12M8 2c2 2 2 9 0 12" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+    Régions
+  </button>
+  <button class="nav-item" onclick="showPanel('segments')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="5.5" cy="5.5" r="3" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="11" r="3" stroke="currentColor" stroke-width="1.2"/></svg>
+    Segments &amp; Campagnes
+  </button>
+  <div class="nav-section" style="margin-top:8px;">Gestion</div>
+  <button class="nav-item" onclick="showPanel('catalog')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2" width="5" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="11" width="12" height="3" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+    Catalogue &amp; Panier
+  </button>
+  <button class="nav-item" onclick="showPanel('alerts')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 1 5 5v2l1 2H2l1-2V7a5 5 0 0 1 5-5zM6.5 13.5a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    Alertes
+  </button>
+  <button class="nav-item" onclick="showPanel('maintenance')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M13 3l-6 6M3 9l4 4M11 2l3 3-2 2-3-3zM2 11l3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Maintenance
+  </button>
+  <button class="nav-item" onclick="showPanel('security')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2L3 4v5c0 3 2.5 5 5 6 2.5-1 5-3 5-6V4L8 2z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Sécurité
+  </button>
+  <button class="nav-item" onclick="showPanel('estimator')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6M5 5h6M5 11h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    Estimateur coûts
+  </button>
+  <div style="margin-top: auto; padding: 8px 6px 0; border-top: 0.5px solid var(--b);">
+    <div class="timestamp">Mis à jour : <span id="last-update"></span></div>
+    <button style="margin-top: 6px; font-size: 11px; background: var(--info-bg); color: var(--info-t); border: none; border-radius: var(--radius); padding: 4px 8px; cursor: pointer; width: 100%;" onclick="refreshData()">↻ Actualiser</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+<div class="header">
+  <div>
+    <span style="font-size: 14px; font-weight: 500;" id="panel-title">Vue d'ensemble</span>
+    <span class="timestamp" style="margin-left: 10px;" id="panel-date">Mars 2026</span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <span class="dot dot-green"></span>
+    <span style="font-size: 11px; color: var(--t2);">Données en direct</span>
+    <span class="badge badge-blue" style="margin-left: 8px;">ERP · CRM · E-commerce</span>
+  </div>
+</div>
+<div class="content">
+
+<!-- =========== PANEL: OVERVIEW =========== -->
+<div class="panel active" id="panel-overview">
+  <div class="grid-4">
+    <div class="metric-card">
+      <div class="metric-label">CA Total (Mars)</div>
+      <div class="metric-value">3 665 €</div>
+      <div class="metric-sub metric-pos">↑ +12% vs fév.</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Transactions</div>
+      <div class="metric-value">20</div>
+      <div class="metric-sub">10 web · 10 store</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Panier moyen</div>
+      <div class="metric-value">183 €</div>
+      <div class="metric-sub metric-pos">↑ +5.2%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Taux de retour</div>
+      <div class="metric-value">15 %</div>
+      <div class="metric-sub metric-neg">↑ +3pts — Alerte</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">CA journalier par canal</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-sq" style="background:#378ADD"></span>Web</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#1D9E75"></span>Store</span>
+      </div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="chart-daily"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Répartition canal</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-sq" style="background:#378ADD"></span>Web 66%</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#1D9E75"></span>Store 34%</span>
+      </div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="chart-donut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Données consolidées ERP · CRM · E-commerce</div>
+    <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Canal</th><th>Segment</th><th>Campagne</th><th>Région</th><th>Montant</th><th>Retour</th></tr></thead>
+      <tbody id="main-table-body"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- =========== PANEL: MARKETING =========== -->
+<div class="panel" id="panel-marketing">
+  <div class="grid-3">
+    <div class="metric-card">
+      <div class="metric-label">CA Web total</div>
+      <div class="metric-value">2 425 €</div>
+      <div class="metric-sub">Marge estimée <strong>48%</strong></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">CA Store total</div>
+      <div class="metric-value">1 240 €</div>
+      <div class="metric-sub">Marge estimée <strong>35%</strong></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Meilleure campagne</div>
+      <div class="metric-value" style="font-size:15px;">Spring Sale</div>
+      <div class="metric-sub">1 520 € de CA</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">CA par canal &amp; marge estimée</div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="chart-canal"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-title">CA par campagne</div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="chart-campaign"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">Performance par canal</div>
+    <table class="data-table">
+      <thead><tr><th>Canal</th><th>CA</th><th>Transactions</th><th>Panier moy.</th><th>Marge est.</th><th>Score</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">Web</span></td><td>2 425 €</td><td>14</td><td>173 €</td><td>48%</td><td><div class="progress-wrap"><div class="progress-bar" style="width:80%;background:#378ADD"></div></div></td></tr>
+        <tr><td><span class="badge badge-green">Store</span></td><td>1 240 €</td><td>6</td><td>207 €</td><td>35%</td><td><div class="progress-wrap"><div class="progress-bar" style="width:55%;background:#1D9E75"></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =========== PANEL: REGIONS =========== -->
+<div class="panel" id="panel-regions">
+  <div class="alert alert-info">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4M8 5.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Toutes les transactions du jeu de données sont concentrées sur la région <strong>FR</strong>. Opportunité d'expansion identifiée.</span>
+  </div>
+  <div class="grid-3">
+    <div class="metric-card">
+      <div class="metric-label">Région active</div>
+      <div class="metric-value">France (FR)</div>
+      <div class="metric-sub metric-pos">100% du CA</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">CA région FR</div>
+      <div class="metric-value">3 665 €</div>
+      <div class="metric-sub">Marché mature</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Potentiel expansion</div>
+      <div class="metric-value">+3 régions</div>
+      <div class="metric-sub">BE · CH · LU suggérés</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Analyse régionale — France</div>
+      <div class="section-sub">Répartition du CA par canal en région FR</div>
+      <div style="margin-bottom: 10px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Web</span><span>2 425 €</span></div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:66%;background:#378ADD"></div></div>
+      </div>
+      <div style="margin-bottom: 10px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Store</span><span>1 240 €</span></div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:34%;background:#1D9E75"></div></div>
+      </div>
+      <div style="margin-top: 14px;">
+        <div class="section-title" style="font-size:12px;margin-bottom:8px;">Recommandations d'expansion</div>
+        <div class="alert alert-success" style="margin-bottom:6px;"><span><strong>Belgique (BE)</strong> — Profil culturel proche, coût d'entrée faible</span></div>
+        <div class="alert alert-success" style="margin-bottom:6px;"><span><strong>Suisse (CH)</strong> — Panier moyen élevé, segment loyal fort</span></div>
+        <div class="alert alert-warn"><span><strong>Luxembourg (LU)</strong> — Marché petit mais premium</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Coût marketing estimé par région</div>
+      <table class="data-table">
+        <thead><tr><th>Région</th><th>Statut</th><th>Coût estimé</th><th>ROI potentiel</th></tr></thead>
+        <tbody>
+          <tr><td>FR</td><td><span class="badge badge-green">Actif</span></td><td>400 €/m</td><td>↑ 9.1x</td></tr>
+          <tr><td>BE</td><td><span class="badge badge-gray">Suggéré</span></td><td>250 €/m</td><td>↑ 6.5x</td></tr>
+          <tr><td>CH</td><td><span class="badge badge-gray">Suggéré</span></td><td>300 €/m</td><td>↑ 7.2x</td></tr>
+          <tr><td>LU</td><td><span class="badge badge-gray">Suggéré</span></td><td>150 €/m</td><td>↑ 4.8x</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =========== PANEL: SEGMENTS =========== -->
+<div class="panel" id="panel-segments">
+  <div class="filter-row">
+    <span class="filter-label">Campagne :</span>
+    <select id="filter-campaign" onchange="filterSegments()">
+      <option value="all">Toutes</option>
+      <option value="spring_sale">Spring Sale</option>
+      <option value="ads_google">Ads Google</option>
+      <option value="ads_facebook">Ads Facebook</option>
+      <option value="none">Aucune</option>
+    </select>
+    <span class="filter-label">Segment :</span>
+    <select id="filter-segment" onchange="filterSegments()">
+      <option value="all">Tous</option>
+      <option value="loyal_clients">Clients fidèles</option>
+      <option value="new_clients">Nouveaux clients</option>
+    </select>
+    <span class="filter-label">Canal :</span>
+    <select id="filter-channel" onchange="filterSegments()">
+      <option value="all">Tous</option>
+      <option value="web">Web</option>
+      <option value="store">Store</option>
+    </select>
+  </div>
+  <div class="grid-3" id="segment-metrics">
+    <!-- dynamically filled -->
+  </div>
+  <div class="card">
+    <div class="section-title">Résultats filtrés</div>
+    <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Canal</th><th>Segment</th><th>Campagne</th><th>Montant</th><th>Retour</th></tr></thead>
+      <tbody id="seg-table-body"></tbody>
+    </table>
+    </div>
+  </div>
+  <div style="margin-top: 14px;" class="card">
+    <div class="section-title">Efficacité des campagnes</div>
+    <div class="chart-wrap" style="height: 200px;"><canvas id="chart-seg"></canvas></div>
+  </div>
+</div>
+
+<!-- =========== PANEL: CATALOG =========== -->
+<div class="panel" id="panel-catalog">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div class="section-title" style="margin:0;">Catalogue produits</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="badge badge-gray">Panier : <span id="cart-total-items" class="cart-count">0</span></span>
+      <span class="badge badge-blue" id="cart-total-price">0 €</span>
+      <button style="font-size:11px;padding:4px 10px;border:0.5px solid var(--b2);border-radius:var(--radius);background:var(--bg);cursor:pointer;color:var(--t2);" onclick="clearCart()">Vider</button>
+    </div>
+  </div>
+  <div class="product-grid" id="product-grid"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="section-title">Panier actuel</div>
+    <table class="data-table" id="cart-table">
+      <thead><tr><th>Produit</th><th>Qté</th><th>Prix unit.</th><th>Sous-total</th><th></th></tr></thead>
+      <tbody id="cart-body"><tr><td colspan="5" style="color:var(--t3);text-align:center;padding:16px;">Panier vide</td></tr></tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:14px;">
+    <div class="section-title">Activités clients récentes</div>
+    <div id="activity-log"></div>
+  </div>
+</div>
+
+<!-- =========== PANEL: ALERTS =========== -->
+<div class="panel" id="panel-alerts">
+  <div class="section-title">Centre d'alertes — Anomalies détectées</div>
+  <div class="section-sub">Mise à jour automatique · Seuils configurables</div>
+  <div id="alerts-container"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="section-title">Configuration des seuils</div>
+    <div class="slider-row">
+      <label>Seuil retour (%)</label>
+      <input type="range" min="5" max="40" value="10" id="thresh-return" oninput="updateThresholds()">
+      <span class="slider-val" id="val-return">10%</span>
+    </div>
+    <div class="slider-row">
+      <label>Seuil CA bas (€/jour)</label>
+      <input type="range" min="50" max="500" value="100" id="thresh-ca" oninput="updateThresholds()">
+      <span class="slider-val" id="val-ca">100 €</span>
+    </div>
+    <div class="slider-row">
+      <label>Seuil panier min (€)</label>
+      <input type="range" min="20" max="200" value="60" id="thresh-panier" oninput="updateThresholds()">
+      <span class="slider-val" id="val-panier">60 €</span>
+    </div>
+    <button style="font-size:12px;padding:6px 14px;border:0.5px solid var(--b2);border-radius:var(--radius);background:var(--bg);cursor:pointer;color:var(--t1);margin-top:4px;" onclick="updateThresholds()">Recalculer les alertes</button>
+  </div>
+</div>
+
+<!-- =========== PANEL: MAINTENANCE =========== -->
+<div class="panel" id="panel-maintenance">
+  <div class="alert alert-warn">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2L2 13h12L8 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v4M8 11.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Mode maintenance : les données obsolètes peuvent affecter les performances analytiques</span>
+  </div>
+  <div class="grid-3">
+    <div class="metric-card">
+      <div class="metric-label">Enregistrements total</div>
+      <div class="metric-value">20</div>
+      <div class="metric-sub">Période : Mars 2026</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Données obsolètes</div>
+      <div class="metric-value" id="obsolete-count">0</div>
+      <div class="metric-sub">Candidats à suppression</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Taille dataset</div>
+      <div class="metric-value">~4 KB</div>
+      <div class="metric-sub metric-pos">Optimal</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">Outil de nettoyage</div>
+    <div class="filter-row">
+      <span class="filter-label">Supprimer données avant :</span>
+      <input type="date" id="purge-date" value="2026-03-05">
+      <button style="font-size:12px;padding:6px 14px;border:0.5px solid var(--b2);border-radius:var(--radius);background:var(--bg);cursor:pointer;color:var(--t1);" onclick="previewPurge()">Prévisualiser</button>
+      <button style="font-size:12px;padding:6px 14px;border:none;border-radius:var(--radius);background:var(--danger-bg);cursor:pointer;color:var(--danger-t);font-weight:500;" onclick="executePurge()">Supprimer</button>
+    </div>
+    <div id="purge-preview" style="margin-top:8px;"></div>
+    <div style="margin-top:14px;">
+      <div class="section-title" style="font-size:12px;">Journal de maintenance</div>
+      <div id="maintenance-log"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px;">
+    <div class="section-title">Règles de rétention</div>
+    <table class="data-table">
+      <thead><tr><th>Type de données</th><th>Rétention</th><th>Statut</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Transactions</td><td>24 mois</td><td><span class="badge badge-green">OK</span></td><td><span class="tag">Archiver à +24m</span></td></tr>
+        <tr><td>Logs session</td><td>3 mois</td><td><span class="badge badge-green">OK</span></td><td><span class="tag">Archiver à +3m</span></td></tr>
+        <tr><td>Données campagne</td><td>12 mois</td><td><span class="badge badge-green">OK</span></td><td><span class="tag">Archiver à +12m</span></td></tr>
+        <tr><td>Données test</td><td>1 mois</td><td><span class="badge badge-amber">Vérifier</span></td><td><span class="tag">Nettoyer</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =========== PANEL: SECURITY =========== -->
+<div class="panel" id="panel-security">
+  <div class="grid-3">
+    <div class="metric-card">
+      <div class="metric-label">Score sécurité</div>
+      <div class="metric-value" style="color:var(--success-t);">87/100</div>
+      <div class="metric-sub metric-pos">↑ Bon niveau</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Tentatives bloquées</div>
+      <div class="metric-value">3</div>
+      <div class="metric-sub">30 derniers jours</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Chiffrement</div>
+      <div class="metric-value">AES-256</div>
+      <div class="metric-sub metric-pos">Actif</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">État des protections</div>
+    <div class="security-item"><span>Chiffrement des données au repos</span><span class="badge badge-green"><span class="dot dot-green" style="margin-right:4px;width:6px;height:6px;"></span>Actif</span></div>
+    <div class="security-item"><span>HTTPS / TLS 1.3</span><span class="badge badge-green"><span class="dot dot-green" style="margin-right:4px;width:6px;height:6px;"></span>Actif</span></div>
+    <div class="security-item"><span>Authentification 2FA</span><span class="badge badge-green"><span class="dot dot-green" style="margin-right:4px;width:6px;height:6px;"></span>Actif</span></div>
+    <div class="security-item"><span>Firewall applicatif (WAF)</span><span class="badge badge-green"><span class="dot dot-green" style="margin-right:4px;width:6px;height:6px;"></span>Actif</span></div>
+    <div class="security-item"><span>Rate limiting API</span><span class="badge badge-green"><span class="dot dot-green" style="margin-right:4px;width:6px;height:6px;"></span>Actif</span></div>
+    <div class="security-item"><span>Journalisation des accès</span><span class="badge badge-green"><span class="dot dot-green" style="margin-right:4px;width:6px;height:6px;"></span>Actif</span></div>
+    <div class="security-item"><span>Détection intrusion (IDS)</span><span class="badge badge-amber"><span class="dot dot-amber" style="margin-right:4px;width:6px;height:6px;"></span>En cours</span></div>
+    <div class="security-item"><span>Anonymisation RGPD</span><span class="badge badge-amber"><span class="dot dot-amber" style="margin-right:4px;width:6px;height:6px;"></span>Partiel</span></div>
+    <div class="security-item"><span>Backup chiffré quotidien</span><span class="badge badge-green"><span class="dot dot-green" style="margin-right:4px;width:6px;height:6px;"></span>Actif</span></div>
+    <div class="security-item"><span>Scan vulnérabilités</span><span class="badge badge-red"><span class="dot dot-red" style="margin-right:4px;width:6px;height:6px;"></span>Planifié</span></div>
+  </div>
+  <div class="card" style="margin-top:12px;">
+    <div class="section-title">Journaux d'accès récents</div>
+    <table class="data-table">
+      <thead><tr><th>Heure</th><th>Utilisateur</th><th>Action</th><th>IP</th><th>Statut</th></tr></thead>
+      <tbody>
+        <tr><td>09:14</td><td>admin</td><td>Login</td><td>10.0.0.1</td><td><span class="badge badge-green">OK</span></td></tr>
+        <tr><td>09:17</td><td>analyst_1</td><td>Export CSV</td><td>10.0.0.4</td><td><span class="badge badge-green">OK</span></td></tr>
+        <tr><td>10:32</td><td>inconnu</td><td>Login attempt</td><td>185.220.101.42</td><td><span class="badge badge-red">Bloqué</span></td></tr>
+        <tr><td>11:05</td><td>marketer_2</td><td>Dashboard view</td><td>10.0.0.7</td><td><span class="badge badge-green">OK</span></td></tr>
+        <tr><td>13:48</td><td>inconnu</td><td>SQL injection</td><td>91.108.4.150</td><td><span class="badge badge-red">Bloqué</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =========== PANEL: ESTIMATOR =========== -->
+<div class="panel" id="panel-estimator">
+  <div class="section-title">Simulateur coût / profit marketing</div>
+  <div class="section-sub">Estimez la rentabilité avant de lancer vos campagnes</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title" style="font-size:13px;margin-bottom:12px;">Paramètres de la campagne</div>
+      <div class="slider-row">
+        <label>Budget campagne (€/m)</label>
+        <input type="range" min="100" max="5000" step="50" value="500" id="est-budget" oninput="calcEstimate()">
+        <span class="slider-val" id="ev-budget">500 €</span>
+      </div>
+      <div class="slider-row">
+        <label>Taux de conversion (%)</label>
+        <input type="range" min="1" max="30" step="1" value="8" id="est-conv" oninput="calcEstimate()">
+        <span class="slider-val" id="ev-conv">8%</span>
+      </div>
+      <div class="slider-row">
+        <label>Panier moyen (€)</label>
+        <input type="range" min="50" max="500" step="10" value="183" id="est-panier" oninput="calcEstimate()">
+        <span class="slider-val" id="ev-panier">183 €</span>
+      </div>
+      <div class="slider-row">
+        <label>Marge brute (%)</label>
+        <input type="range" min="10" max="70" step="1" value="42" id="est-marge" oninput="calcEstimate()">
+        <span class="slider-val" id="ev-marge">42%</span>
+      </div>
+      <div class="slider-row">
+        <label>Audiences touchées</label>
+        <input type="range" min="500" max="50000" step="500" value="5000" id="est-reach" oninput="calcEstimate()">
+        <span class="slider-val" id="ev-reach">5 000</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="font-size:13px;margin-bottom:12px;">Résultats estimés</div>
+      <div id="estimate-results"></div>
+      <div class="chart-wrap" style="height:160px;margin-top:12px;"><canvas id="chart-estimate"></canvas></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+</div><!-- end main -->
+</div><!-- end app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const RAW_DATA = [
+  {date:'2026-03-01',channel:'web',segment:'new_clients',campaign:'spring_sale',region:'FR',amount:120,returns:0},
+  {date:'2026-03-01',channel:'store',segment:'loyal_clients',campaign:'none',region:'FR',amount:300,returns:1},
+  {date:'2026-03-02',channel:'web',segment:'loyal_clients',campaign:'spring_sale',region:'FR',amount:220,returns:0},
+  {date:'2026-03-02',channel:'web',segment:'new_clients',campaign:'ads_google',region:'FR',amount:90,returns:0},
+  {date:'2026-03-03',channel:'store',segment:'new_clients',campaign:'none',region:'FR',amount:150,returns:0},
+  {date:'2026-03-03',channel:'web',segment:'loyal_clients',campaign:'spring_sale',region:'FR',amount:280,returns:0},
+  {date:'2026-03-04',channel:'web',segment:'new_clients',campaign:'ads_facebook',region:'FR',amount:60,returns:0},
+  {date:'2026-03-04',channel:'store',segment:'loyal_clients',campaign:'none',region:'FR',amount:310,returns:1},
+  {date:'2026-03-05',channel:'web',segment:'new_clients',campaign:'ads_google',region:'FR',amount:85,returns:0},
+  {date:'2026-03-05',channel:'web',segment:'loyal_clients',campaign:'spring_sale',region:'FR',amount:260,returns:0},
+  {date:'2026-03-06',channel:'store',segment:'new_clients',campaign:'none',region:'FR',amount:170,returns:0},
+  {date:'2026-03-06',channel:'web',segment:'loyal_clients',campaign:'spring_sale',region:'FR',amount:290,returns:0},
+  {date:'2026-03-07',channel:'web',segment:'new_clients',campaign:'ads_facebook',region:'FR',amount:75,returns:0},
+  {date:'2026-03-07',channel:'store',segment:'loyal_clients',campaign:'none',region:'FR',amount:320,returns:1},
+  {date:'2026-03-08',channel:'web',segment:'new_clients',campaign:'ads_google',region:'FR',amount:95,returns:0},
+  {date:'2026-03-08',channel:'web',segment:'loyal_clients',campaign:'spring_sale',region:'FR',amount:270,returns:0},
+  {date:'2026-03-09',channel:'store',segment:'new_clients',campaign:'none',region:'FR',amount:180,returns:0},
+  {date:'2026-03-09',channel:'web',segment:'loyal_clients',campaign:'spring_sale',region:'FR',amount:300,returns:0},
+  {date:'2026-03-10',channel:'web',segment:'new_clients',campaign:'ads_google',region:'FR',amount:40,returns:0},
+  {date:'2026-03-10',channel:'web',segment:'loyal_clients',campaign:'spring_sale',region:'FR',amount:150,returns:0}
+];
+
+let activeData = [...RAW_DATA];
+let cart = {};
+
+const PRODUCTS = [
+  {id:1,name:'Pack Printemps Pro',category:'Offre',price:149,stock:12,campaign:'spring_sale'},
+  {id:2,name:'Kit Digital Start',category:'Web',price:89,stock:28,campaign:'ads_google'},
+  {id:3,name:'Abonnement Premium',category:'Fidélité',price:299,stock:5,campaign:'none'},
+  {id:4,name:'Bundle Social Ads',category:'Social',price:199,stock:15,campaign:'ads_facebook'},
+  {id:5,name:'Consulting 1h',category:'Service',price:120,stock:8,campaign:'none'},
+  {id:6,name:'Template Store',category:'Store',price:59,stock:50,campaign:'none'},
+];
+
+const CLIENT_ACTIVITIES = [
+  {time:'09:42',client:'C-0041',action:'Ajout panier — Pack Printemps Pro',value:'149 €'},
+  {time:'10:15',client:'C-0023',action:'Achat complété — Kit Digital Start',value:'89 €'},
+  {time:'11:02',client:'C-0087',action:'Consultation catalogue',value:'—'},
+  {time:'12:30',client:'C-0041',action:'Abandon panier — Abonnement Premium',value:'299 €'},
+  {time:'13:55',client:'C-0112',action:'Achat complété — Bundle Social Ads',value:'199 €'},
+];
+
+let charts = {};
+let maintenanceLog = [];
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  const titles = {overview:'Vue d\'ensemble',marketing:'Performance canaux',regions:'Analyse régionale',segments:'Segments & Campagnes',catalog:'Catalogue & Panier',alerts:'Centre d\'alertes',maintenance:'Maintenance données',security:'Sécurité cybercriminel',estimator:'Simulateur coût/profit'};
+  document.getElementById('panel-title').textContent = titles[id] || id;
+  setTimeout(() => { if(id==='overview') initOverviewCharts(); if(id==='marketing') initMarketingCharts(); if(id==='segments'){filterSegments();initSegChart();} if(id==='estimator') calcEstimate(); if(id==='alerts') renderAlerts(); if(id==='catalog') renderCatalog(); }, 50);
+}
+
+function destroyChart(id) { if(charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function initOverviewCharts() {
+  destroyChart('daily'); destroyChart('donut');
+  const days = [...new Set(activeData.map(d=>d.date.slice(5)))];
+  const webByDay = days.map(d => activeData.filter(r=>r.date.slice(5)===d&&r.channel==='web').reduce((s,r)=>s+r.amount,0));
+  const storeByDay = days.map(d => activeData.filter(r=>r.date.slice(5)===d&&r.channel==='store').reduce((s,r)=>s+r.amount,0));
+  const ctx1 = document.getElementById('chart-daily').getContext('2d');
+  charts['daily'] = new Chart(ctx1, {type:'bar',data:{labels:days,datasets:[{label:'Web',data:webByDay,backgroundColor:'#378ADD',borderRadius:3},{label:'Store',data:storeByDay,backgroundColor:'#1D9E75',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxRotation:0},grid:{display:false}},y:{ticks:{font:{size:10},callback:v=>v+'€'},grid:{color:'rgba(120,120,120,0.08)'}}}}});
+  const webTotal = activeData.filter(r=>r.channel==='web').reduce((s,r)=>s+r.amount,0);
+  const storeTotal = activeData.filter(r=>r.channel==='store').reduce((s,r)=>s+r.amount,0);
+  const ctx2 = document.getElementById('chart-donut').getContext('2d');
+  charts['donut'] = new Chart(ctx2, {type:'doughnut',data:{labels:['Web','Store'],datasets:[{data:[webTotal,storeTotal],backgroundColor:['#378ADD','#1D9E75'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+  renderMainTable();
+}
+
+function renderMainTable() {
+  const tbody = document.getElementById('main-table-body');
+  tbody.innerHTML = activeData.map(r => `<tr>
+    <td>${r.date}</td>
+    <td><span class="badge ${r.channel==='web'?'badge-blue':'badge-green'}">${r.channel}</span></td>
+    <td><span class="badge ${r.segment==='loyal_clients'?'badge-amber':'badge-gray'}">${r.segment.replace('_',' ')}</span></td>
+    <td>${r.campaign.replace(/_/g,' ')}</td>
+    <td>${r.region}</td>
+    <td><strong>${r.amount} €</strong></td>
+    <td>${r.returns?'<span class="badge badge-red">Oui</span>':'<span class="badge badge-green">Non</span>'}</td>
+  </tr>`).join('');
+}
+
+function initMarketingCharts() {
+  destroyChart('canal'); destroyChart('campaign');
+  const webCA = activeData.filter(r=>r.channel==='web').reduce((s,r)=>s+r.amount,0);
+  const storeCA = activeData.filter(r=>r.channel==='store').reduce((s,r)=>s+r.amount,0);
+  const webMarge = Math.round(webCA*0.48);
+  const storeMarge = Math.round(storeCA*0.35);
+  const ctx1 = document.getElementById('chart-canal').getContext('2d');
+  charts['canal'] = new Chart(ctx1,{type:'bar',data:{labels:['Web','Store'],datasets:[{label:'CA',data:[webCA,storeCA],backgroundColor:['#378ADD','#1D9E75'],borderRadius:4},{label:'Marge',data:[webMarge,storeMarge],backgroundColor:['#85B7EB','#5DCAA5'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>v+'€'},grid:{color:'rgba(120,120,120,0.08)'}}}}});
+  const campaigns = {};
+  activeData.forEach(r=>{campaigns[r.campaign]=(campaigns[r.campaign]||0)+r.amount;});
+  delete campaigns['none'];
+  const ctx2 = document.getElementById('chart-campaign').getContext('2d');
+  charts['campaign'] = new Chart(ctx2,{type:'bar',data:{labels:Object.keys(campaigns).map(k=>k.replace(/_/g,' ')),datasets:[{data:Object.values(campaigns),backgroundColor:['#BA7517','#185FA5','#3B6D11'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'€'},grid:{color:'rgba(120,120,120,0.08)'}},y:{grid:{display:false}}}}});
+}
+
+function filterSegments() {
+  const camp = document.getElementById('filter-campaign').value;
+  const seg = document.getElementById('filter-segment').value;
+  const chan = document.getElementById('filter-channel').value;
+  let filtered = activeData;
+  if(camp!=='all') filtered = filtered.filter(r=>r.campaign===camp);
+  if(seg!=='all') filtered = filtered.filter(r=>r.segment===seg);
+  if(chan!=='all') filtered = filtered.filter(r=>r.channel===chan);
+  const total = filtered.reduce((s,r)=>s+r.amount,0);
+  const avg = filtered.length ? Math.round(total/filtered.length) : 0;
+  const ret = filtered.length ? Math.round(filtered.filter(r=>r.returns).length/filtered.length*100) : 0;
+  document.getElementById('segment-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">CA filtré</div><div class="metric-value">${total} €</div><div class="metric-sub">${filtered.length} transactions</div></div>
+    <div class="metric-card"><div class="metric-label">Panier moyen</div><div class="metric-value">${avg} €</div></div>
+    <div class="metric-card"><div class="metric-label">Taux retour</div><div class="metric-value ${ret>10?'metric-neg':'metric-pos'}">${ret} %</div></div>`;
+  document.getElementById('seg-table-body').innerHTML = filtered.map(r=>`<tr>
+    <td>${r.date}</td>
+    <td><span class="badge ${r.channel==='web'?'badge-blue':'badge-green'}">${r.channel}</span></td>
+    <td><span class="badge ${r.segment==='loyal_clients'?'badge-amber':'badge-gray'}">${r.segment.replace('_',' ')}</span></td>
+    <td>${r.campaign.replace(/_/g,' ')}</td>
+    <td>${r.amount} €</td>
+    <td>${r.returns?'<span class="badge badge-red">Oui</span>':'<span class="badge badge-green">Non</span>'}</td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:16px;">Aucune donnée</td></tr>';
+}
+
+function initSegChart() {
+  destroyChart('seg');
+  const camps = {spring_sale:0,ads_google:0,ads_facebook:0};
+  activeData.forEach(r=>{if(camps[r.campaign]!==undefined) camps[r.campaign]+=r.amount;});
+  const ctx = document.getElementById('chart-seg').getContext('2d');
+  charts['seg'] = new Chart(ctx,{type:'pie',data:{labels:['Spring Sale','Ads Google','Ads Facebook'],datasets:[{data:Object.values(camps),backgroundColor:['#BA7517','#185FA5','#3B6D11'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+}
+
+function renderAlerts() {
+  const thresh_return = parseFloat(document.getElementById('thresh-return').value);
+  const thresh_ca = parseFloat(document.getElementById('thresh-ca').value);
+  const thresh_panier = parseFloat(document.getElementById('thresh-panier').value);
+  const alerts = [];
+  const returnRate = activeData.filter(r=>r.returns).length / activeData.length * 100;
+  if(returnRate > thresh_return) alerts.push({type:'danger',icon:'⚠',title:'Taux de retour élevé',msg:`Taux actuel ${Math.round(returnRate)}% — seuil configuré : ${thresh_return}%`,time:'Aujourd\'hui'});
+  const byDay = {};
+  activeData.forEach(r=>{byDay[r.date]=(byDay[r.date]||0)+r.amount;});
+  Object.entries(byDay).forEach(([d,ca])=>{if(ca<thresh_ca) alerts.push({type:'warn',icon:'↓',title:'CA faible détecté',msg:`Le ${d} : ${ca}€ sous le seuil de ${thresh_ca}€`,time:d});});
+  const lowBasket = activeData.filter(r=>r.amount<thresh_panier);
+  if(lowBasket.length>0) alerts.push({type:'warn',icon:'↓',title:'Paniers sous le seuil',msg:`${lowBasket.length} transactions sous ${thresh_panier}€`,time:'Mars 2026'});
+  alerts.push({type:'success',icon:'✓',title:'Système opérationnel',msg:'Tous les flux ERP, CRM et e-commerce sont synchronisés',time:'Maintenant'});
+  alerts.push({type:'info',icon:'i',title:'Mise à jour planifiée',msg:'Prochain rechargement des données : 00h00',time:'Ce soir'});
+  document.getElementById('alerts-container').innerHTML = alerts.map(a=>`
+    <div class="alert alert-${a.type}" style="margin-bottom:8px;">
+      <span style="font-size:14px;">${a.icon}</span>
+      <div style="flex:1;"><div style="font-weight:500;margin-bottom:2px;">${a.title}</div><div>${a.msg}</div></div>
+      <span class="timestamp">${a.time}</span>
+    </div>`).join('');
+}
+
+function updateThresholds() {
+  document.getElementById('val-return').textContent = document.getElementById('thresh-return').value + '%';
+  document.getElementById('val-ca').textContent = document.getElementById('thresh-ca').value + ' €';
+  document.getElementById('val-panier').textContent = document.getElementById('thresh-panier').value + ' €';
+  renderAlerts();
+}
+
+function previewPurge() {
+  const d = document.getElementById('purge-date').value;
+  const toDelete = activeData.filter(r=>r.date<d);
+  document.getElementById('obsolete-count').textContent = toDelete.length;
+  document.getElementById('purge-preview').innerHTML = toDelete.length > 0
+    ? `<div class="alert alert-warn">${toDelete.length} enregistrement(s) antérieurs au ${d} seront supprimés (${toDelete.reduce((s,r)=>s+r.amount,0)}€ de CA archivé).</div>`
+    : `<div class="alert alert-success">Aucun enregistrement à supprimer avant le ${d}.</div>`;
+}
+
+function executePurge() {
+  const d = document.getElementById('purge-date').value;
+  const before = activeData.length;
+  activeData = activeData.filter(r=>r.date>=d);
+  const removed = before - activeData.length;
+  if(removed>0) {
+    const now = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    maintenanceLog.unshift({time:now,action:`Suppression de ${removed} enregistrement(s) avant ${d}`,status:'success'});
+    document.getElementById('maintenance-log').innerHTML = maintenanceLog.map(l=>`
+      <div class="alert alert-${l.status}" style="margin-bottom:6px;"><span class="timestamp" style="margin-right:8px;">${l.time}</span>${l.action}</div>`).join('');
+    document.getElementById('purge-preview').innerHTML = `<div class="alert alert-success">${removed} enregistrement(s) supprimé(s) avec succès.</div>`;
+    document.getElementById('obsolete-count').textContent = '0';
+  }
+}
+
+function renderCatalog() {
+  document.getElementById('product-grid').innerHTML = PRODUCTS.map(p=>`
+    <div class="product-card">
+      <div class="product-name">${p.name}</div>
+      <div class="product-price">${p.price} €</div>
+      <div class="product-meta"><span class="badge badge-gray">${p.category}</span> · Stock : ${p.stock}</div>
+      <button style="margin-top:8px;width:100%;font-size:11px;padding:5px;border:0.5px solid var(--b2);border-radius:var(--radius);background:var(--info-bg);color:var(--info-t);cursor:pointer;font-weight:500;" onclick="addToCart(${p.id})">+ Ajouter au panier</button>
+    </div>`).join('');
+  document.getElementById('activity-log').innerHTML = CLIENT_ACTIVITIES.map(a=>`
+    <div class="security-item">
+      <div><span class="timestamp" style="margin-right:6px;">${a.time}</span><strong>${a.client}</strong> — ${a.action}</div>
+      <span class="badge badge-blue">${a.value}</span>
+    </div>`).join('');
+  renderCart();
+}
+
+function addToCart(id) {
+  cart[id] = (cart[id]||0) + 1;
+  CLIENT_ACTIVITIES.unshift({time:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),client:'Vous',action:'Ajout panier — '+PRODUCTS.find(p=>p.id===id).name,value:PRODUCTS.find(p=>p.id===id).price+'€'});
+  renderCart();
+  renderCatalog();
+}
+
+function removeFromCart(id) { delete cart[id]; renderCart(); }
+
+function clearCart() { cart = {}; renderCart(); }
+
+function renderCart() {
+  const items = Object.entries(cart).map(([id,qty])=>({...PRODUCTS.find(p=>p.id==id),qty}));
+  const total = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const count = items.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cart-total-items').textContent = count;
+  document.getElementById('cart-total-price').textContent = total+' €';
+  const tbody = document.getElementById('cart-body');
+  if(!items.length){tbody.innerHTML='<tr><td colspan="5" style="color:var(--t3);text-align:center;padding:16px;">Panier vide</td></tr>';return;}
+  tbody.innerHTML = items.map(i=>`<tr>
+    <td>${i.name}</td><td>${i.qty}</td><td>${i.price} €</td><td><strong>${i.price*i.qty} €</strong></td>
+    <td><button style="font-size:10px;border:none;background:var(--danger-bg);color:var(--danger-t);border-radius:var(--radius);padding:2px 6px;cursor:pointer;" onclick="removeFromCart(${i.id})">✕</button></td>
+  </tr>`).join('') + `<tr style="font-weight:500;"><td colspan="3" style="text-align:right;padding-right:10px;">Total</td><td>${total} €</td><td></td></tr>`;
+}
+
+function calcEstimate() {
+  destroyChart('estimate');
+  const budget = +document.getElementById('est-budget').value;
+  const conv = +document.getElementById('est-conv').value/100;
+  const panier = +document.getElementById('est-panier').value;
+  const marge = +document.getElementById('est-marge').value/100;
+  const reach = +document.getElementById('est-reach').value;
+  document.getElementById('ev-budget').textContent = budget+' €';
+  document.getElementById('ev-conv').textContent = Math.round(conv*100)+'%';
+  document.getElementById('ev-panier').textContent = panier+' €';
+  document.getElementById('ev-marge').textContent = Math.round(marge*100)+'%';
+  document.getElementById('ev-reach').textContent = reach.toLocaleString('fr-FR');
+  const clients = Math.round(reach*conv);
+  const ca = Math.round(clients*panier);
+  const margeEuro = Math.round(ca*marge);
+  const profit = margeEuro - budget;
+  const roi = budget>0 ? (profit/budget*100).toFixed(1) : 0;
+  const type = profit>0?'success':'danger';
+  document.getElementById('estimate-results').innerHTML = `
+    <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+      <div class="metric-card"><div class="metric-label">Clients convertis</div><div class="metric-value">${clients.toLocaleString('fr-FR')}</div></div>
+      <div class="metric-card"><div class="metric-label">CA estimé</div><div class="metric-value">${ca.toLocaleString('fr-FR')} €</div></div>
+      <div class="metric-card"><div class="metric-label">Marge brute</div><div class="metric-value">${margeEuro.toLocaleString('fr-FR')} €</div></div>
+      <div class="metric-card"><div class="metric-label">Profit net</div><div class="metric-value" style="color:var(--${type}-t);">${profit>0?'+':''}${profit.toLocaleString('fr-FR')} €</div></div>
+    </div>
+    <div class="alert alert-${type}" style="margin-bottom:0;">ROI estimé : <strong>${roi}%</strong> — ${profit>0?'Campagne rentable ✓':'Campagne à risque ✗'}</div>`;
+  const ctx = document.getElementById('chart-estimate').getContext('2d');
+  charts['estimate'] = new Chart(ctx,{type:'bar',data:{labels:['Budget','CA estimé','Marge','Profit net'],datasets:[{data:[budget,ca,margeEuro,Math.max(0,profit)],backgroundColor:['#73726c','#378ADD','#1D9E75',profit>0?'#3B6D11':'#A32D2D'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{ticks:{callback:v=>v+'€',font:{size:10}},grid:{color:'rgba(120,120,120,0.08)'}}}}});
+}
+
+function refreshData() {
+  const now = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('last-update').textContent = now;
+  const activePanel = document.querySelector('.panel.active').id.replace('panel-','');
+  if(activePanel==='overview') initOverviewCharts();
+  if(activePanel==='marketing') initMarketingCharts();
+  if(activePanel==='alerts') renderAlerts();
+}
+
+// Init
+document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+setTimeout(()=>{initOverviewCharts();},100);
+</script>
+</body>
+</html>
